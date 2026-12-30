@@ -1,0 +1,1877 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NoteFlow - اپلیکیشن یادداشت‌برداری</title>
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --muted: #64748b;
+      --study: #2563eb;
+      --study-bg: #eff6ff;
+      --work: #d97706;
+      --work-bg: #fef3c7;
+      --personal: #059669;
+      --personal-bg: #d1fae5;
+      --ideas: #7c3aed;
+      --ideas-bg: #f3e8ff;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --editor-font-size: 15px;
+    }
+
+    body.dark {
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: #1e293b;
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #334155;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --muted: #94a3b8;
+      --study-bg: rgba(37, 99, 235, 0.2);
+      --work-bg: rgba(217, 119, 6, 0.2);
+      --personal-bg: rgba(5, 150, 105, 0.2);
+      --ideas-bg: rgba(124, 58, 237, 0.2);
+      --danger-bg: rgba(220, 38, 38, 0.2);
+      --success-bg: rgba(21, 128, 61, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Vazirmatn", "Tahoma", sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    /* Views */
+    .view {
+      display: none;
+      min-height: 100vh;
+    }
+    .view.active {
+      display: flex;
+    }
+
+    /* ==================== DASHBOARD VIEW ==================== */
+    .dashboard-layout {
+      width: 100%;
+    }
+
+    .sidebar {
+      width: 270px;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 40;
+      transition: transform 0.25s ease;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 22px;
+      padding: 0 6px;
+    }
+    .logo-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .close-sidebar-btn {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 22px;
+      cursor: pointer;
+    }
+
+    .btn-create {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 20px;
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.22);
+      transition: background 0.15s, transform 0.1s;
+    }
+    .btn-create:hover {
+      background: var(--primary-hover);
+    }
+    .btn-create:active {
+      transform: scale(0.98);
+    }
+
+    .nav-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 16px 10px 8px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      color: var(--text);
+      cursor: pointer;
+      margin-bottom: 4px;
+      text-align: right;
+      transition: background 0.15s;
+    }
+    .nav-btn:hover {
+      background: var(--surface-alt);
+    }
+    .nav-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .badge-num {
+      background: var(--surface-alt);
+      color: var(--muted);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .nav-btn.active .badge-num {
+      background: rgba(37, 99, 235, 0.15);
+      color: var(--primary);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-left: 8px;
+    }
+
+    .sidebar-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 4px 6px;
+    }
+    .sidebar-tag {
+      background: var(--surface-alt);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .sidebar-tag:hover,
+    .sidebar-tag.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .profile-box {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      border-radius: 10px;
+      padding: 12px 8px 4px;
+      transition: background 0.15s;
+    }
+    .profile-box:hover {
+      opacity: 0.85;
+    }
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .main {
+      flex: 1;
+      padding: 26px 34px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      min-width: 0;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .menu-toggle-btn {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      width: 42px;
+      height: 42px;
+      font-size: 20px;
+      cursor: pointer;
+      color: var(--text);
+      place-items: center;
+    }
+
+    .search-wrap {
+      flex: 1;
+      min-width: 220px;
+      max-width: 520px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+    }
+    .search-wrap:focus-within {
+      border-color: var(--primary);
+    }
+    .search-wrap input {
+      border: none;
+      outline: none;
+      width: 100%;
+      font-size: 14px;
+      background: transparent;
+      color: var(--text);
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .sort-select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      color: var(--text);
+      cursor: pointer;
+      outline: none;
+    }
+
+    .sync-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--success);
+      background: var(--success-bg);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .page-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .page-title-row h1 {
+      font-size: 22px;
+      font-weight: 800;
+    }
+    .page-title-row span {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Cards Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary);
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .tag-cat {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--study-bg);
+      color: var(--study);
+    }
+    .tag-cat.work {
+      background: var(--work-bg);
+      color: var(--work);
+    }
+    .tag-cat.personal {
+      background: var(--personal-bg);
+      color: var(--personal);
+    }
+    .tag-cat.ideas {
+      background: var(--ideas-bg);
+      color: var(--ideas);
+    }
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .icon-btn {
+      background: none;
+      border: none;
+      font-size: 17px;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 6px;
+      color: #cbd5e1;
+      transition: background 0.15s, color 0.15s;
+    }
+    .icon-btn:hover {
+      background: var(--surface-alt);
+    }
+    .icon-btn.starred {
+      color: #f59e0b;
+    }
+    .icon-btn.delete-btn:hover {
+      color: var(--danger);
+      background: var(--danger-bg);
+    }
+    .card h2 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-top: 10px;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .card p {
+      font-size: 13px;
+      line-height: 1.75;
+      color: var(--muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-foot {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+      gap: 8px;
+    }
+    .card-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    /* Empty State */
+    .empty-state {
+      grid-column: 1 / -1;
+      background: var(--surface);
+      border: 2px dashed var(--border);
+      border-radius: 16px;
+      padding: 56px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .empty-state h3 {
+      font-size: 18px;
+      color: var(--text);
+    }
+    .empty-state p {
+      font-size: 14px;
+      color: var(--muted);
+      max-width: 380px;
+    }
+
+    /* Floating Action Button (Mobile) */
+    .fab {
+      display: none;
+      position: fixed;
+      bottom: 24px;
+      left: 24px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      font-size: 28px;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+      cursor: pointer;
+      z-index: 30;
+      place-items: center;
+    }
+
+    /* ==================== EDITOR VIEW ==================== */
+    .editor-view {
+      flex-direction: column;
+      width: 100%;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn-back {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-back:hover {
+      border-color: var(--primary);
+    }
+    .path {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .saved-badge {
+      background: var(--success-bg);
+      color: var(--success);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+    .saved-badge.editing {
+      background: var(--work-bg);
+      color: var(--work);
+    }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-secondary:hover {
+      background: var(--surface-alt);
+    }
+    .btn-save {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-save:hover {
+      background: var(--primary-hover);
+    }
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .toolbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 28px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tool {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+      transition: all 0.15s;
+    }
+    .tool:hover {
+      background: var(--surface-alt);
+      border-color: var(--border);
+    }
+    .tool.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .tool.recording {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: var(--danger);
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+    .sep {
+      width: 1px;
+      height: 18px;
+      background: var(--border);
+      margin: 0 6px;
+    }
+
+    .editor-layout {
+      max-width: 1280px;
+      width: 100%;
+      margin: 24px auto;
+      padding: 0 24px 40px;
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 24px;
+    }
+
+    .sheet {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px 40px;
+      box-shadow: var(--shadow-sm);
+    }
+    .title-input {
+      width: 100%;
+      border: none;
+      outline: none;
+      font-size: 25px;
+      font-weight: 800;
+      color: var(--text);
+      background: transparent;
+      margin-bottom: 18px;
+    }
+    .sub-heading {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 12px 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .note-area {
+      width: 100%;
+      min-height: 300px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      font-size: var(--editor-font-size);
+      line-height: 1.9;
+      color: var(--text-secondary);
+      outline: none;
+      resize: vertical;
+      background: var(--bg);
+    }
+    .note-area:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+    .preview-area {
+      display: none;
+      min-height: 300px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 22px;
+      font-size: var(--editor-font-size);
+      line-height: 1.9;
+      color: var(--text-secondary);
+      background: var(--bg);
+    }
+    .preview-area h1 { font-size: 22px; color: var(--text); margin: 12px 0 6px; }
+    .preview-area h2 { font-size: 18px; color: var(--text); margin: 10px 0 6px; }
+    .preview-area ul, .preview-area ol { padding-right: 22px; margin: 8px 0; }
+    .preview-area blockquote {
+      border-right: 3px solid var(--primary);
+      padding-right: 12px;
+      color: var(--muted);
+      margin: 8px 0;
+    }
+
+    .tip-box {
+      margin-top: 20px;
+      background: var(--primary-soft);
+      border-right: 4px solid var(--primary);
+      padding: 14px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    .side-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      height: fit-content;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .panel-block h4 {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    .panel-select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .tag {
+      background: var(--surface-alt);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tag button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 13px;
+      line-height: 1;
+    }
+    .tag button:hover {
+      color: var(--danger);
+    }
+    .tag-input-row {
+      display: flex;
+      gap: 6px;
+    }
+    .tag-input-row input {
+      flex: 1;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12px;
+      outline: none;
+    }
+    .meta-info {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 2;
+    }
+
+    /* ==================== SETTINGS VIEW ==================== */
+    .settings-view {
+      flex-direction: column;
+      width: 100%;
+    }
+    .settings-container {
+      max-width: 760px;
+      width: 100%;
+      margin: 28px auto;
+      padding: 0 24px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .settings-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+    .settings-card h3 {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .setting-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .setting-label strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 2px;
+    }
+    .setting-label span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .setting-input {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      min-width: 200px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
+    .modal h3 {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .modal p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      line-height: 1.7;
+    }
+    .share-link-box {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .share-link-box input {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12px;
+      direction: ltr;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Overlay for mobile sidebar */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 35;
+    }
+    .sidebar-overlay.open {
+      display: block;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .editor-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        right: 0;
+        top: 0;
+        transform: translateX(100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .close-sidebar-btn,
+      .menu-toggle-btn {
+        display: grid;
+      }
+      .main {
+        padding: 18px 16px 90px;
+      }
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .fab {
+        display: grid;
+      }
+      .sheet {
+        padding: 22px 18px;
+      }
+      .topbar {
+        padding: 12px 16px;
+      }
+      .toolbar {
+        padding: 8px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Overlay for mobile sidebar -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ==================== 1. DASHBOARD VIEW ==================== -->
+  <div class="view active dashboard-layout" id="dashboardView">
+    <aside class="sidebar" id="sidebar">
+      <div>
+        <div class="logo">
+          <div class="logo-left">
+            <div class="logo-mark">N</div>
+            <span>NoteFlow</span>
+          </div>
+          <button class="close-sidebar-btn" id="closeSidebarBtn" title="بستن منو">×</button>
+        </div>
+
+        <button class="btn-create" id="quickAddBtn">+ ایجاد یادداشت جدید</button>
+
+        <button class="nav-btn active" data-filter="all">
+          <span>همه یادداشت‌ها</span>
+          <span class="badge-num" id="allCount">0</span>
+        </button>
+        <button class="nav-btn" data-filter="fav">
+          <span>علاقه‌مندی‌ها ★</span>
+          <span class="badge-num" id="favCount">0</span>
+        </button>
+
+        <div class="nav-label">دسته‌بندی‌ها</div>
+        <button class="nav-btn" data-filter="study">
+          <span><i class="dot" style="background:#2563eb"></i>درسی</span>
+          <span class="badge-num" id="studyCount">0</span>
+        </button>
+        <button class="nav-btn" data-filter="work">
+          <span><i class="dot" style="background:#d97706"></i>کاری</span>
+          <span class="badge-num" id="workCount">0</span>
+        </button>
+        <button class="nav-btn" data-filter="personal">
+          <span><i class="dot" style="background:#059669"></i>شخصی</span>
+          <span class="badge-num" id="personalCount">0</span>
+        </button>
+        <button class="nav-btn" data-filter="ideas">
+          <span><i class="dot" style="background:#7c3aed"></i>ایده‌ها</span>
+          <span class="badge-num" id="ideasCount">0</span>
+        </button>
+
+        <div class="nav-label">برچسب‌ها</div>
+        <div class="sidebar-tags" id="sidebarTags"></div>
+      </div>
+
+      <div class="profile-box" id="openSettingsBtn" title="باز کردن تنظیمات">
+        <div class="avatar" id="userAvatar">آ</div>
+        <div>
+          <div style="font-size:13px;font-weight:700;" id="sidebarUserName">آرین سامانی</div>
+          <div style="font-size:11px;color:var(--muted);">تنظیمات و ترجیحات ⚙</div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="top-bar">
+        <button class="menu-toggle-btn" id="menuToggleBtn" title="منو">☰</button>
+        <div class="search-wrap">
+          <span>🔍</span>
+          <input id="searchInput" type="text" placeholder="جست‌وجو در عنوان، متن یا برچسب یادداشت‌ها..." />
+        </div>
+        <div class="filter-pills">
+          <select class="sort-select" id="sortSelect">
+            <option value="newest">مرتب‌سازی: جدیدترین</option>
+            <option value="oldest">مرتب‌سازی: قدیمی‌ترین</option>
+            <option value="title">مرتب‌سازی: عنوان (الفبا)</option>
+          </select>
+          <span class="sync-indicator" title="ذخیره‌سازی خودکار فعال است">☁ همگام‌سازی‌شده</span>
+        </div>
+      </div>
+
+      <div class="page-title-row">
+        <h1 id="pageHeading">داشبورد و فهرست یادداشت‌ها</h1>
+        <span id="statusText">0 یادداشت نمایش داده شده</span>
+      </div>
+
+      <section class="grid" id="notesContainer"></section>
+    </main>
+
+    <button class="fab" id="fabAddBtn" title="یادداشت جدید">+</button>
+  </div>
+
+  <!-- ==================== 2. EDITOR VIEW ==================== -->
+  <div class="view editor-view" id="editorView">
+    <header class="topbar">
+      <div class="topbar-right">
+        <button class="btn-back" id="backToDashboardBtn">→ بازگشت</button>
+        <span class="path" id="editorBreadcrumb">همه یادداشت‌ها / ویرایش یادداشت</span>
+      </div>
+      <div class="topbar-left">
+        <span class="saved-badge" id="savedState">✓ ذخیره شد</span>
+        <button class="btn-secondary" id="shareNoteBtn" title="اشتراک‌گذاری لینک فقط‌خواندنی">🔗 اشتراک‌گذاری</button>
+        <button class="btn-danger" id="deleteNoteBtn" title="حذف یادداشت">🗑 حذف</button>
+        <button class="btn-save" id="saveNoteBtn">ذخیره یادداشت</button>
+      </div>
+    </header>
+
+    <div class="toolbar" id="editorToolbar">
+      <button class="tool" data-md="h1" title="تیتر بزرگ">H1</button>
+      <button class="tool" data-md="h2" title="تیتر متوسط">H2</button>
+      <span class="sep"></span>
+      <button class="tool" data-md="bold" title="ضخیم">B</button>
+      <button class="tool" data-md="italic" style="font-style:italic;" title="مورب">I</button>
+      <button class="tool" data-md="quote" title="نقل‌قول">❝</button>
+      <span class="sep"></span>
+      <button class="tool" data-md="ul" title="فهرست نقطه‌ای">• لیست</button>
+      <button class="tool" data-md="ol" title="فهرست شماره‌دار">1. لیست</button>
+      <span class="sep"></span>
+      <button class="tool" id="voiceBtn" title="تبدیل گفتار به متن فارسی">🎤 ثبت صوتی</button>
+      <button class="tool" id="togglePreviewBtn" title="پیش‌نمایش Markdown">👁 پیش‌نمایش</button>
+    </div>
+
+    <div class="editor-layout">
+      <main class="sheet">
+        <input class="title-input" id="noteTitle" type="text" placeholder="عنوان یادداشت..." />
+        <div class="sub-heading">
+          <span>محتوای یادداشت (پشتیبانی از Markdown)</span>
+          <span id="readOnlyNotice" style="display:none;color:var(--work);font-size:12px;">🔒 حالت فقط‌خواندنی</span>
+        </div>
+        <textarea class="note-area" id="noteContent" placeholder="متن یادداشت خود را اینجا بنویسید..."></textarea>
+        <div class="preview-area" id="previewArea"></div>
+        <div class="tip-box">
+          <strong>اصول HCI:</strong> جداسازی ابزارهای ویرایش و جزئیات جانبی در پنل کناری باعث می‌شود تمرکز اصلی کاربر روی متن یادداشت باقی بماند.
+        </div>
+      </main>
+
+      <aside class="side-panel">
+        <div class="panel-block">
+          <h4>دسته‌بندی</h4>
+          <select class="panel-select" id="noteCategory">
+            <option value="study">درسی</option>
+            <option value="work">کاری</option>
+            <option value="personal">شخصی</option>
+            <option value="ideas">ایده‌ها</option>
+          </select>
+        </div>
+
+        <div class="panel-block">
+          <h4>وضعیت علاقه‌مندی</h4>
+          <button class="btn-secondary" id="editorFavBtn" style="width:100%;">☆ افزودن به علاقه‌مندی‌ها</button>
+        </div>
+
+        <div class="panel-block">
+          <h4>برچسب‌ها</h4>
+          <div class="tags" id="editorTags"></div>
+          <div class="tag-input-row">
+            <input type="text" id="newTagInput" placeholder="مثلاً: hci" />
+            <button class="btn-secondary" id="addTagBtn" style="padding:6px 10px;">+</button>
+          </div>
+        </div>
+
+        <div class="meta-info">
+          <div>وضعیت: <strong style="color:var(--success);">فعال و همگام</strong></div>
+          <div>تعداد کاراکتر: <span id="charCount">0</span></div>
+          <div>تعداد کلمه: <span id="wordCount">0</span></div>
+          <div>آخرین ویرایش: <span id="lastEdited">-</span></div>
+          <div>سازگاری: واکنش‌گرا</div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ==================== 3. SETTINGS VIEW ==================== -->
+  <div class="view settings-view" id="settingsView">
+    <header class="topbar">
+      <div class="topbar-right">
+        <button class="btn-back" id="backFromSettingsBtn">→ بازگشت به داشبورد</button>
+        <span class="path">تنظیمات و ترجیحات کاربر</span>
+      </div>
+    </header>
+
+    <div class="settings-container">
+      <div class="settings-card">
+        <h3>پروفایل و ظاهر برنامه</h3>
+        <div class="setting-row">
+          <div class="setting-label">
+            <strong>نام کاربر</strong>
+            <span>نام نمایش داده شده در نوار کناری</span>
+          </div>
+          <input type="text" class="setting-input" id="settingUserName" />
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">
+            <strong>حالت تاریک (Dark Mode)</strong>
+            <span>تغییر پوسته برنامه برای کار در نور کم</span>
+          </div>
+          <button class="btn-secondary" id="toggleThemeBtn">تغییر تم</button>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">
+            <strong>اندازه فونت ویرایشگر</strong>
+            <span>تنظیم خوانایی متن در صفحه ویرایش یادداشت</span>
+          </div>
+          <select class="panel-select" id="settingFontSize" style="width:auto;min-width:140px;">
+            <option value="14px">کوچک (14px)</option>
+            <option value="15px">متوسط (15px)</option>
+            <option value="17px">بزرگ (17px)</option>
+            <option value="19px">خیلی بزرگ (19px)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <h3>مدیریت داده‌ها و پشتیبان‌گیری</h3>
+        <div class="setting-row">
+          <div class="setting-label">
+            <strong>دریافت فایل پشتیبان (JSON)</strong>
+            <span>ذخیره تمام یادداشت‌ها روی دستگاه شما</span>
+          </div>
+          <button class="btn-secondary" id="exportDataBtn">دانلود پشتیبان</button>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">
+            <strong>بازنشانی داده‌های نمونه</strong>
+            <span>حذف تغییرات فعلی و بارگذاری یادداشت‌های پیش‌فرض</span>
+          </div>
+          <button class="btn-danger" id="resetDataBtn">بازنشانی</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share Modal -->
+  <div class="modal-backdrop" id="shareModal">
+    <div class="modal">
+      <h3>اشتراک‌گذاری فقط‌خواندنی (Read-Only)</h3>
+      <p>با این لینک، هم‌تیمی‌ها یا همکلاسی‌ها می‌توانند یادداشت را بدون امکان ویرایش یا تغییر ناخواسته مشاهده کنند.</p>
+      <div class="share-link-box">
+        <input type="text" id="shareLinkInput" readonly />
+        <button class="btn-save" id="copyShareLinkBtn">کپی لینک</button>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="previewReadOnlyBtn">مشاهده پیش‌نمایش فقط‌خواندنی</button>
+        <button class="btn-secondary" id="closeShareModalBtn">بستن</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "noteflow_notes_v1";
+    const SETTINGS_KEY = "noteflow_settings_v1";
+
+    const CAT_LABELS = {
+      study: "درسی",
+      work: "کاری",
+      personal: "شخصی",
+      ideas: "ایده‌ها"
+    };
+
+    const DEFAULT_NOTES = [
+      {
+        id: "n1",
+        title: "اصول تعامل انسان و کامپیوتر (HCI)",
+        content: "# اصول کلیدی طراحی\nتمرکز بر سادگی رابط کاربری، کاهش خطای کاربر، بازخورد سریع سیستم و دسترسی آسان به امکانات اصلی برنامه.\n\n- **یادگیری آسان:** کاربر بدون آموزش پیچیده با سیستم کار کند.\n- **کارایی بالا:** حداقل تعداد کلیک برای رسیدن به هدف.",
+        cat: "study",
+        fav: true,
+        tags: ["hci", "ux"],
+        updatedAt: Date.now() - 1000 * 60 * 60 * 2
+      },
+      {
+        id: "n2",
+        title: "معماری و دیزاین پترن‌های NoteFlow",
+        content: "## الگوهای طراحی استفاده شده\nبه‌کارگیری نمای اصلی و جزئیات (Master-Detail)، جست‌وجوی لحظه‌ای و ساختار وضعیت‌محور برای پایداری و توسعه آسان پروژه.\n\n1. جداسازی منطق از نما\n2. لایه انتزاعی ذخیره‌سازی داده",
+        cat: "work",
+        fav: true,
+        tags: ["architecture", "project-x"],
+        updatedAt: Date.now() - 1000 * 60 * 60 * 24
+      },
+      {
+        id: "n3",
+        title: "خلاصه مباحث سیستم عامل",
+        content: "بررسی زمان‌بندی پردازنده، مدیریت حافظه، همگام‌سازی فرآیندها و جلوگیری از بن‌بست (Deadlock) در سیستم‌های چندنخی.",
+        cat: "study",
+        fav: false,
+        tags: ["os", "lecture"],
+        updatedAt: Date.now() - 1000 * 60 * 60 * 48
+      },
+      {
+        id: "n4",
+        title: "آنالیز وظایف و سناریوهای کاربری",
+        content: "کاهش مراحل ایجاد، ویرایش، حذف، دسته‌بندی و جست‌وجوی یادداشت برای افزایش سرعت کاربری در دستگاه‌های مختلف (دسکتاپ، تبلت و موبایل).",
+        cat: "work",
+        fav: false,
+        tags: ["ux", "urgent"],
+        updatedAt: Date.now() - 1000 * 60 * 60 * 72
+      },
+      {
+        id: "n5",
+        title: "برنامه‌ریزی هفتگی و اولویت‌ها",
+        content: "جمع‌بندی کارهای درسی، زمان‌بندی تحویل گزارش‌ها و یادداشت نکات مهم روزانه برای مدیریت بهتر زمان.\n\n- مرور جزوه الگوریتم\n- تکمیل پروژه NoteFlow",
+        cat: "personal",
+        fav: false,
+        tags: ["daily", "reading-list"],
+        updatedAt: Date.now() - 1000 * 60 * 60 * 96
+      },
+      {
+        id: "n6",
+        title: "نکات طراحی الگوریتم",
+        content: "مقایسه رویکردهای تقسیم و حل، برنامه‌نویسی پویا و الگوریتم‌های گراف به همراه تحلیل پیچیدگی زمانی.",
+        cat: "study",
+        fav: false,
+        tags: ["algorithms"],
+        updatedAt: Date.now() - 1000 * 60 * 60 * 120
+      }
+    ];
+
+    // State
+    let notes = loadNotes();
+    let settings = loadSettings();
+    let currentFilter = "all";
+    let currentTagFilter = null;
+    let activeNoteId = null;
+    let isPreviewMode = false;
+    let isReadOnlyMode = false;
+    let autoSaveTimer = null;
+
+    // Helpers
+    function loadNotes() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        return saved ? JSON.parse(saved) : [...DEFAULT_NOTES];
+      } catch {
+        return [...DEFAULT_NOTES];
+      }
+    }
+    function saveNotesToStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+    }
+    function loadSettings() {
+      try {
+        const saved = localStorage.getItem(SETTINGS_KEY);
+        return saved ? JSON.parse(saved) : { userName: "آرین سامانی", dark: false, fontSize: "15px" };
+      } catch {
+        return { userName: "آرین سامانی", dark: false, fontSize: "15px" };
+      }
+    }
+    function saveSettings() {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      applySettings();
+    }
+    function applySettings() {
+      document.body.classList.toggle("dark", settings.dark);
+      document.documentElement.style.setProperty("--editor-font-size", settings.fontSize || "15px");
+      document.getElementById("sidebarUserName").textContent = settings.userName || "کاربر";
+      document.getElementById("userAvatar").textContent = (settings.userName || "ک").trim().charAt(0);
+      document.getElementById("settingUserName").value = settings.userName || "";
+      document.getElementById("settingFontSize").value = settings.fontSize || "15px";
+    }
+    function formatRelativeDate(ts) {
+      const diffHours = Math.floor((Date.now() - ts) / (1000 * 60 * 60));
+      if (diffHours < 1) return "همین الان";
+      if (diffHours < 24) return "امروز";
+      const days = Math.floor(diffHours / 24);
+      if (days === 1) return "دیروز";
+      return `${days} روز پیش`;
+    }
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+    function switchView(viewId) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById(viewId).classList.add("active");
+      closeSidebar();
+    }
+
+    // Sidebar Mobile
+    const sidebar = document.getElementById("sidebar");
+    const sidebarOverlay = document.getElementById("sidebarOverlay");
+    function openSidebar() {
+      sidebar.classList.add("open");
+      sidebarOverlay.classList.add("open");
+    }
+    function closeSidebar() {
+      sidebar.classList.remove("open");
+      sidebarOverlay.classList.remove("open");
+    }
+    document.getElementById("menuToggleBtn").addEventListener("click", openSidebar);
+    document.getElementById("closeSidebarBtn").addEventListener("click", closeSidebar);
+    sidebarOverlay.addEventListener("click", closeSidebar);
+
+    // Dashboard Render
+    function renderDashboard() {
+      // Counts
+      document.getElementById("allCount").textContent = notes.length;
+      document.getElementById("favCount").textContent = notes.filter(n => n.fav).length;
+      document.getElementById("studyCount").textContent = notes.filter(n => n.cat === "study").length;
+      document.getElementById("workCount").textContent = notes.filter(n => n.cat === "work").length;
+      document.getElementById("personalCount").textContent = notes.filter(n => n.cat === "personal").length;
+      document.getElementById("ideasCount").textContent = notes.filter(n => n.cat === "ideas").length;
+
+      // Sidebar Tags
+      const allTags = [...new Set(notes.flatMap(n => n.tags || []))];
+      const sidebarTagsEl = document.getElementById("sidebarTags");
+      sidebarTagsEl.innerHTML = "";
+      allTags.forEach(tag => {
+        const btn = document.createElement("button");
+        btn.className = "sidebar-tag" + (currentTagFilter === tag ? " active" : "");
+        btn.textContent = "#" + tag;
+        btn.onclick = () => {
+          currentTagFilter = currentTagFilter === tag ? null : tag;
+          renderDashboard();
+          closeSidebar();
+        };
+        sidebarTagsEl.appendChild(btn);
+      });
+
+      // Filter & Search
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      let filtered = notes.filter(n => {
+        const matchCat =
+          currentFilter === "all" ||
+          (currentFilter === "fav" && n.fav) ||
+          n.cat === currentFilter;
+        const matchTag = !currentTagFilter || (n.tags || []).includes(currentTagFilter);
+        const matchQuery =
+          !q ||
+          n.title.toLowerCase().includes(q) ||
+          n.content.toLowerCase().includes(q) ||
+          (n.tags || []).some(t => t.toLowerCase().includes(q));
+        return matchCat && matchTag && matchQuery;
+      });
+
+      // Sort
+      const sortBy = document.getElementById("sortSelect").value;
+      if (sortBy === "newest") filtered.sort((a, b) => b.updatedAt - a.updatedAt);
+      else if (sortBy === "oldest") filtered.sort((a, b) => a.updatedAt - b.updatedAt);
+      else if (sortBy === "title") filtered.sort((a, b) => a.title.localeCompare(b.title, "fa"));
+
+      // Heading
+      const headingMap = {
+        all: "داشبورد و فهرست یادداشت‌ها",
+        fav: "یادداشت‌های علاقه‌مندی",
+        study: "یادداشت‌های درسی",
+        work: "یادداشت‌های کاری",
+        personal: "یادداشت‌های شخصی",
+        ideas: "ایده‌ها"
+      };
+      document.getElementById("pageHeading").textContent = currentTagFilter
+        ? `یادداشت‌های با برچسب #${currentTagFilter}`
+        : headingMap[currentFilter] || headingMap.all;
+
+      document.getElementById("statusText").textContent = `${filtered.length} یادداشت نمایش داده شده`;
+
+      const container = document.getElementById("notesContainer");
+      container.innerHTML = "";
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div style="font-size:40px;">📝</div>
+            <h3>یادداشتی پیدا نشد</h3>
+            <p>فیلتر یا عبارت جست‌وجو را تغییر دهید، یا همین الان اولین یادداشت جدید خود را بسازید.</p>
+            <button class="btn-save" onclick="createNewNote()">+ ایجاد یادداشت جدید</button>
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach(note => {
+        const card = document.createElement("article");
+        card.className = "card";
+        const plainContent = note.content.replace(/[#*_>`-]/g, "").trim();
+        card.innerHTML = `
+          <div>
+            <div class="card-head">
+              <span class="tag-cat ${note.cat}">${CAT_LABELS[note.cat] || "عمومی"}</span>
+              <div class="card-actions">
+                <button class="icon-btn ${note.fav ? "starred" : ""}" data-action="fav" title="علاقه‌مندی">${note.fav ? "★" : "☆"}</button>
+                <button class="icon-btn delete-btn" data-action="delete" title="حذف یادداشت">🗑</button>
+              </div>
+            </div>
+            <h2>${note.title || "بدون عنوان"}</h2>
+            <p>${plainContent || "متن یادداشت خالی است..."}</p>
+          </div>
+          <div class="card-foot">
+            <span>${formatRelativeDate(note.updatedAt)}</span>
+            <div class="card-tags">
+              ${(note.tags || []).slice(0, 3).map(t => `<span>#${t}</span>`).join("")}
+            </div>
+          </div>
+        `;
+
+        card.addEventListener("click", (e) => {
+          const action = e.target.dataset.action;
+          if (action === "fav") {
+            e.stopPropagation();
+            note.fav = !note.fav;
+            saveNotesToStorage();
+            renderDashboard();
+            return;
+          }
+          if (action === "delete") {
+            e.stopPropagation();
+            deleteNoteById(note.id);
+            return;
+          }
+          openEditor(note.id);
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    function deleteNoteById(id) {
+      if (!confirm("آیا از حذف این یادداشت مطمئن هستید؟")) return;
+      notes = notes.filter(n => n.id !== id);
+      saveNotesToStorage();
+      renderDashboard();
+      showToast("یادداشت حذف شد");
+    }
+
+    // Create New Note
+    function createNewNote() {
+      const newNote = {
+        id: "n_" + Date.now(),
+        title: "",
+        content: "",
+        cat: ["study", "work", "personal", "ideas"].includes(currentFilter) ? currentFilter : "study",
+        fav: currentFilter === "fav",
+        tags: [],
+        updatedAt: Date.now()
+      };
+      notes.unshift(newNote);
+      saveNotesToStorage();
+      openEditor(newNote.id);
+    }
+
+    document.getElementById("quickAddBtn").addEventListener("click", createNewNote);
+    document.getElementById("fabAddBtn").addEventListener("click", createNewNote);
+
+    // Filters & Search
+    document.getElementById("searchInput").addEventListener("input", renderDashboard);
+    document.getElementById("sortSelect").addEventListener("change", renderDashboard);
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        currentTagFilter = null;
+        renderDashboard();
+        closeSidebar();
+      });
+    });
+
+    // ==================== EDITOR LOGIC ====================
+    const noteTitleEl = document.getElementById("noteTitle");
+    const noteContentEl = document.getElementById("noteContent");
+    const noteCategoryEl = document.getElementById("noteCategory");
+    const savedStateEl = document.getElementById("savedState");
+    const editorFavBtn = document.getElementById("editorFavBtn");
+    const previewArea = document.getElementById("previewArea");
+
+    function getActiveNote() {
+      return notes.find(n => n.id === activeNoteId);
+    }
+
+    function openEditor(id, readOnly = false) {
+      activeNoteId = id;
+      isReadOnlyMode = readOnly;
+      isPreviewMode = readOnly;
+      const note = getActiveNote();
+      if (!note) return;
+
+      noteTitleEl.value = note.title;
+      noteContentEl.value = note.content;
+      noteCategoryEl.value = note.cat;
+      noteTitleEl.disabled = readOnly;
+      noteContentEl.disabled = readOnly;
+      noteCategoryEl.disabled = readOnly;
+      document.getElementById("readOnlyNotice").style.display = readOnly ? "inline" : "none";
+      document.getElementById("saveNoteBtn").style.display = readOnly ? "none" : "inline-block";
+      document.getElementById("deleteNoteBtn").style.display = readOnly ? "none" : "inline-block";
+      document.getElementById("editorToolbar").style.display = readOnly ? "none" : "flex";
+
+      updateEditorMeta(note);
+      renderEditorTags(note);
+      updatePreviewVisibility();
+      setSavedBadge(true);
+      switchView("editorView");
+    }
+
+    function updateEditorMeta(note) {
+      document.getElementById("charCount").textContent = noteContentEl.value.length;
+      const words = noteContentEl.value.trim() ? noteContentEl.value.trim().split(/\s+/).length : 0;
+      document.getElementById("wordCount").textContent = words;
+      document.getElementById("lastEdited").textContent = formatRelativeDate(note.updatedAt);
+      document.getElementById("editorBreadcrumb").textContent =
+        `همه یادداشت‌ها / ${CAT_LABELS[note.cat] || "عمومی"} / ${isReadOnlyMode ? "مشاهده فقط‌خواندنی" : "ویرایش یادداشت"}`;
+      editorFavBtn.textContent = note.fav ? "★ حذف از علاقه‌مندی‌ها" : "☆ افزودن به علاقه‌مندی‌ها";
+      editorFavBtn.style.color = note.fav ? "#d97706" : "";
+    }
+
+    function renderEditorTags(note) {
+      const container = document.getElementById("editorTags");
+      container.innerHTML = "";
+      (note.tags || []).forEach(tag => {
+        const span = document.createElement("span");
+        span.className = "tag";
+        span.innerHTML = `#${tag} ${isReadOnlyMode ? "" : `<button data-tag="${tag}">×</button>`}`;
+        const rmBtn = span.querySelector("button");
+        if (rmBtn) {
+          rmBtn.onclick = () => {
+            note.tags = note.tags.filter(t => t !== tag);
+            saveNotesToStorage();
+            renderEditorTags(note);
+          };
+        }
+        container.appendChild(span);
+      });
+    }
+
+    function setSavedBadge(saved) {
+      savedStateEl.textContent = saved ? "✓ ذخیره شد" : "در حال ویرایش...";
+      savedStateEl.classList.toggle("editing", !saved);
+    }
+
+    function saveCurrentNote(showNotification = false) {
+      if (isReadOnlyMode) return;
+      const note = getActiveNote();
+      if (!note) return;
+      note.title = noteTitleEl.value.trim() || "یادداشت بدون عنوان";
+      note.content = noteContentEl.value;
+      note.cat = noteCategoryEl.value;
+      note.updatedAt = Date.now();
+      saveNotesToStorage();
+      updateEditorMeta(note);
+      setSavedBadge(true);
+      if (showNotification) showToast("تغییرات با موفقیت ذخیره شد");
+    }
+
+    function scheduleAutoSave() {
+      if (isReadOnlyMode) return;
+      setSavedBadge(false);
+      const note = getActiveNote();
+      if (note) updateEditorMeta(note);
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(() => saveCurrentNote(false), 700);
+    }
+
+    noteTitleEl.addEventListener("input", scheduleAutoSave);
+    noteContentEl.addEventListener("input", scheduleAutoSave);
+    noteCategoryEl.addEventListener("change", () => {
+      saveCurrentNote(false);
+    });
+    document.getElementById("saveNoteBtn").addEventListener("click", () => saveCurrentNote(true));
+    document.getElementById("backToDashboardBtn").addEventListener("click", () => {
+      if (!isReadOnlyMode) saveCurrentNote(false);
+      renderDashboard();
+      switchView("dashboardView");
+    });
+    document.getElementById("deleteNoteBtn").addEventListener("click", () => {
+      if (!activeNoteId) return;
+      if (!confirm("آیا از حذف این یادداشت مطمئن هستید؟")) return;
+      notes = notes.filter(n => n.id !== activeNoteId);
+      saveNotesToStorage();
+      renderDashboard();
+      switchView("dashboardView");
+      showToast("یادداشت حذف شد");
+    });
+
+    editorFavBtn.addEventListener("click", () => {
+      if (isReadOnlyMode) return;
+      const note = getActiveNote();
+      if (!note) return;
+      note.fav = !note.fav;
+      saveNotesToStorage();
+      updateEditorMeta(note);
+    });
+
+    // Add Tag
+    function addTag() {
+      const note = getActiveNote();
+      const input = document.getElementById("newTagInput");
+      const val = input.value.trim().replace(/^#/, "");
+      if (!note || !val) return;
+      note.tags = note.tags || [];
+      if (!note.tags.includes(val)) {
+        note.tags.push(val);
+        saveNotesToStorage();
+        renderEditorTags(note);
+      }
+      input.value = "";
+    }
+    document.getElementById("addTagBtn").addEventListener("click", addTag);
+    document.getElementById("newTagInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addTag();
+      }
+    });
+
+    // Markdown Toolbar
+    function insertMarkdown(type) {
+      const start = noteContentEl.selectionStart;
+      const end = noteContentEl.selectionEnd;
+      const selected = noteContentEl.value.substring(start, end);
+      let replacement = selected;
+      if (type === "h1") replacement = `# ${selected || "تیتر بزرگ"}`;
+      else if (type === "h2") replacement = `## ${selected || "تیتر متوسط"}`;
+      else if (type === "bold") replacement = `**${selected || "متن ضخیم"}**`;
+      else if (type === "italic") replacement = `*${selected || "متن مورب"}*`;
+      else if (type === "quote") replacement = `> ${selected || "نقل‌قول"}`;
+      else if (type === "ul") replacement = `- ${selected || "آیتم"}`;
+      else if (type === "ol") replacement = `1. ${selected || "آیتم"}`;
+
+      noteContentEl.setRangeText(replacement, start, end, "end");
+      noteContentEl.focus();
+      scheduleAutoSave();
+    }
+    document.querySelectorAll("[data-md]").forEach(btn => {
+      btn.addEventListener("click", () => insertMarkdown(btn.dataset.md));
+    });
+
+    // Simple Markdown Parser
+    function renderMarkdown(md) {
+      let html = md
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/^## (.*$)/gim, "<h2>$1</h2>")
+        .replace(/^# (.*$)/gim, "<h1>$1</h1>")
+        .replace(/^> (.*$)/gim, "<blockquote>$1</blockquote>")
+        .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*(.*?)\*/g, "<em>$1</em>")
+        .replace(/^- (.*$)/gim, "<li>$1</li>")
+        .replace(/^\d+\. (.*$)/gim, "<li>$1</li>")
+        .replace(/\n/g, "<br>");
+      return html || "<p style='color:var(--muted)'>متنی برای پیش‌نمایش وجود ندارد.</p>";
+    }
+
+    function updatePreviewVisibility() {
+      const btn = document.getElementById("togglePreviewBtn");
+      if (isPreviewMode) {
+        previewArea.innerHTML = renderMarkdown(noteContentEl.value);
+        noteContentEl.style.display = "none";
+        previewArea.style.display = "block";
+        btn.classList.add("active");
+      } else {
+        noteContentEl.style.display = "block";
+        previewArea.style.display = "none";
+        btn.classList.remove("active");
+      }
+    }
+    document.getElementById("togglePreviewBtn").addEventListener("click", () => {
+      isPreviewMode = !isPreviewMode;
+      updatePreviewVisibility();
+    });
+
+    // Voice-to-Text (Persian Web Speech API)
+    const voiceBtn = document.getElementById("voiceBtn");
+    let recognition = null;
+    let isRecording = false;
+    voiceBtn.addEventListener("click", () => {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        showToast("مرورگر شما از تبدیل گفتار به متن پشتیبانی نمی‌کند");
+        return;
+      }
+      if (!recognition) {
+        recognition = new SpeechRecognition();
+        recognition.lang = "fa-IR";
+        recognition.continuous = true;
+        recognition.interimResults = false;
+        recognition.onresult = (event) => {
+          const last = event.results.length - 1;
+          const text = event.results[last][0].transcript;
+          noteContentEl.value += (noteContentEl.value ? " " : "") + text;
+          scheduleAutoSave();
+        };
+        recognition.onerror = () => {
+          isRecording = false;
+          voiceBtn.classList.remove("recording");
+          voiceBtn.textContent = "🎤 ثبت صوتی";
+        };
+        recognition.onend = () => {
+          isRecording = false;
+          voiceBtn.classList.remove("recording");
+          voiceBtn.textContent = "🎤 ثبت صوتی";
+        };
+      }
+      if (isRecording) {
+        recognition.stop();
+      } else {
+        recognition.start();
+        isRecording = true;
+        voiceBtn.classList.add("recording");
+        voiceBtn.textContent = "⏹ توقف ضبط";
+        showToast("در حال گوش دادن... صحبت کنید");
+      }
+    });
+
+    // ==================== SHARE MODAL ====================
+    const shareModal = document.getElementById("shareModal");
+    document.getElementById("shareNoteBtn").addEventListener("click", () => {
+      if (!activeNoteId) return;
+      const fakeLink = `${location.origin}${location.pathname}#readonly=${activeNoteId}`;
+      document.getElementById("shareLinkInput").value = fakeLink;
+      shareModal.classList.add("open");
+    });
+    document.getElementById("closeShareModalBtn").addEventListener("click", () => {
+      shareModal.classList.remove("open");
+    });
+    document.getElementById("copyShareLinkBtn").addEventListener("click", () => {
+      const input = document.getElementById("shareLinkInput");
+      input.select();
+      navigator.clipboard?.writeText(input.value);
+      showToast("لینک فقط‌خواندنی کپی شد");
+    });
+    document.getElementById("previewReadOnlyBtn").addEventListener("click", () => {
+      shareModal.classList.remove("open");
+      openEditor(activeNoteId, true);
+    });
+
+    // ==================== SETTINGS ====================
+    document.getElementById("openSettingsBtn").addEventListener("click", () => {
+      applySettings();
+      switchView("settingsView");
+    });
+    document.getElementById("backFromSettingsBtn").addEventListener("click", () => {
+      renderDashboard();
+      switchView("dashboardView");
+    });
+    document.getElementById("settingUserName").addEventListener("input", (e) => {
+      settings.userName = e.target.value;
+      saveSettings();
+    });
+    document.getElementById("toggleThemeBtn").addEventListener("click", () => {
+      settings.dark = !settings.dark;
+      saveSettings();
+      showToast(settings.dark ? "حالت تاریک فعال شد" : "حالت روشن فعال شد");
+    });
+    document.getElementById("settingFontSize").addEventListener("change", (e) => {
+      settings.fontSize = e.target.value;
+      saveSettings();
+    });
+    document.getElementById("exportDataBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(notes, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "noteflow-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("فایل پشتیبان دانلود شد");
+    });
+    document.getElementById("resetDataBtn").addEventListener("click", () => {
+      if (!confirm("آیا تمام تغییرات فعلی پاک شده و یادداشت‌های نمونه بازگردانی شوند؟")) return;
+      notes = [...DEFAULT_NOTES];
+      saveNotesToStorage();
+      showToast("داده‌های نمونه بازگردانی شدند");
+    });
+
+    // Init
+    applySettings();
+    renderDashboard();
+  </script>
+</body>
+</html>
